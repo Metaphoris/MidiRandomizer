@@ -4,37 +4,27 @@
     {
         static void Main(string[] args)
         {
-            PrintStartText();
-            ExecuteUserAction();
+            long tempo = 0;
+            int timeDeviationPercent = 0;
+            int maxVelocityDeviation = 0;
+
+            InitParameters(ref tempo, ref timeDeviationPercent, ref maxVelocityDeviation);
+
+            Console.WriteLine("Randomizing is started!");
+            MidiManager.RandomizeTimeAndVelocity(tempo, timeDeviationPercent, maxVelocityDeviation);
             Console.WriteLine("Done!");
         }
         
-        static void PrintStartText()
+        static void InitParameters(ref long tempo, ref int timeDeviationPercent, ref int maxVelocityDeviation)
         {
-            Console.WriteLine("Hello! What do you want to do?");
-            Console.WriteLine("Enter \"1\" to create single note track");
-            Console.WriteLine("Enter \"2\" to print time and velocity of all notes");
-            Console.WriteLine("Enter \"3\" to randomize time and velocity of all notes");
-        }
+            Console.WriteLine("Hello! Enter Tempo");
+            tempo = long.Parse(Console.ReadLine());
 
-        static void ExecuteUserAction()
-        {
-            var choise = Console.ReadLine();
-            switch (choise)
-            {
-                case "1":
-                    MidiManager.CreateSingleNoteTrack();
-                    break;
-                case "2":
-                    MidiManager.ReadNotes();
-                    break;
-                case "3":
-                    MidiManager.RandomizeTimeAndVelocity();
-                    break;
-                default:
-                    Console.WriteLine("Uncorrect input");
-                    break;
-            }
+            Console.WriteLine("Enter Time Deviation Percent (Recommended value = 5)");
+            timeDeviationPercent = Convert.ToInt32(Console.ReadLine());
+
+            Console.WriteLine("Hello! Enter 1 to randomize time and velocity of all notes (Recommended value = 7)");
+            maxVelocityDeviation = Convert.ToInt32(Console.ReadLine());
         }
     }
 }

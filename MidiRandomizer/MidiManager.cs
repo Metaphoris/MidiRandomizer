@@ -1,36 +1,20 @@
 ﻿using Melanchall.DryWetMidi.Common;
 using Melanchall.DryWetMidi.Core;
 using Melanchall.DryWetMidi.Interaction;
-using Melanchall.DryWetMidi.MusicTheory;
 using Note = Melanchall.DryWetMidi.Interaction.Note;
 
 namespace MidiRandomizer
 {
     public static class MidiManager
     {
-        public const string FileName = "Song";
         public const string FileType = "mid";
         public const int TimeDeviationPercent = 5;
         public const int MaxVelocityDeviation = 7;
 
-        public static void CreateSingleNoteTrack()
+        public static void RandomizeTimeAndVelocity(long tempo, int timeDeviationPercent, int maxVelocityDeviation)
         {
-            var midiFile = new MidiFile(
-                new TrackChunk(
-                    new SetTempoEvent(500000)),
-                new TrackChunk(
-                    new TextEvent("It's just single note track..."),
-                    new NoteOnEvent((SevenBitNumber)60, (SevenBitNumber)45),
-                    new NoteOffEvent((SevenBitNumber)60, (SevenBitNumber)0)
-                    {
-                        DeltaTime = 400
-                    }));
 
-            midiFile.Write($"{FileName}.{FileType}");
-        }
 
-        public static void RandomizeTimeAndVelocity()
-        {
             Random rnd = new Random();
 
             var midiFileDirectories = GetMidiFileDirectories();
@@ -38,6 +22,9 @@ namespace MidiRandomizer
             foreach (var midiFileDirectory in midiFileDirectories)
             {
                 var midiFile = MidiFile.Read(midiFileDirectory);
+                var time = 60 / tempo;
+                var tempoMap = midiFile.GetTempoMap();
+                //long ticksFromMetricLength = LengthConverter.ConvertFrom(TimeSpan., time, tempoMap);
 
                 foreach (var trackChunk in midiFile.GetTrackChunks())
                 {
@@ -62,36 +49,12 @@ namespace MidiRandomizer
                 }
 
                 midiFile.Write($"{midiFileDirectory} {TimeDeviationPercent}%.{FileType}", true);
-
-                static int GetMaxRndTime(Note note) => Convert.ToInt32(note.EndTime - note.Time) * TimeDeviationPercent / 100;
-
-                static bool IsIncrease(Random rnd) => rnd.Next(100) < 50;
             }
         }
 
-        public static void ReadNotes()
-        {
-            var midiFileDirectories = GetMidiFileDirectories();
+        private static int GetMaxRndTime(Note note) => Convert.ToInt32(note.EndTime - note.Time) * TimeDeviationPercent / 100;
 
-            foreach (var midiFileDirectory in midiFileDirectories)
-            {
-                var midiFile = MidiFile.Read(midiFileDirectory);
-
-                foreach (var trackChunk in midiFile.GetTrackChunks())
-                {
-                    using (var notesManager = trackChunk.ManageNotes())
-                    {
-                        notesManager.Objects.RemoveAll(n => n.NoteName == NoteName.CSharp);
-
-                        if (notesManager.Objects.Any())
-                        {
-                            var timeAndVelocity = notesManager.Objects.Select(t => new { t.Time, t.Velocity }).ToList();
-                            timeAndVelocity.ForEach(t => Console.WriteLine($"Time: {t.Time}. Velocity: {t.Velocity}"));
-                        }
-                    }
-                }
-            }
-        }
+        private static bool IsIncrease(Random rnd) => rnd.Next(100) < 50;
 
         private static List<string> GetMidiFileDirectories()
             => Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"*.{FileType}", SearchOption.AllDirectories).ToList();
